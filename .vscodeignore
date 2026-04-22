@@ -1,0 +1,17 @@
+.vscode/**
+.vscode-test/**
+src/**
+out/**
+node_modules/**
+.gitignore
+.git/**
+tsconfig.json
+esbuild.js
+**/*.map
+**/*.ts
+install.ps1
+README.md
+!dist/extension.js
+!media/**
+!package.json
+!LICENSE

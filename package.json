@@ -1,0 +1,114 @@
+{
+  "name": "oneminai-chat",
+  "displayName": "1min.ai Chat",
+  "description": "Chat agentique dans VS Code propulsé par 1min.ai (GPT, Claude, Gemini, Mistral, Llama...) — modes Ask/Plan/Agent, outils fichiers et terminal, approbations, historique, suivi des crédits.",
+  "version": "0.3.2",
+  "publisher": "local",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": ["AI", "Chat", "Other"],
+  "keywords": ["1min.ai", "chat", "ai", "llm", "copilot", "cline", "agent", "gpt", "claude", "gemini"],
+  "activationEvents": ["onStartupFinished"],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "oneminai",
+          "title": "1min.ai Chat",
+          "icon": "media/icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "oneminai": [
+        {
+          "id": "oneminai.chatView",
+          "name": "1min.ai Chat",
+          "type": "webview"
+        }
+      ]
+    },
+    "commands": [
+      { "command": "oneminai.setApiKey",       "title": "1min.ai: Définir la clé API",          "category": "1min.ai" },
+      { "command": "oneminai.clearApiKey",     "title": "1min.ai: Supprimer la clé API",        "category": "1min.ai" },
+      { "command": "oneminai.selectModel",     "title": "1min.ai: Choisir le modèle",           "category": "1min.ai" },
+      { "command": "oneminai.setMode",         "title": "1min.ai: Choisir le mode (Ask/Plan/Agent)", "category": "1min.ai" },
+      { "command": "oneminai.setApprovalMode", "title": "1min.ai: Mode d'approbation",          "category": "1min.ai" },
+      { "command": "oneminai.newChat",         "title": "1min.ai: Nouvelle conversation",       "category": "1min.ai", "icon": "$(add)" },
+      { "command": "oneminai.showHistory",     "title": "1min.ai: Historique",                  "category": "1min.ai", "icon": "$(history)" },
+      { "command": "oneminai.refreshCredits",  "title": "1min.ai: Rafraîchir les crédits",      "category": "1min.ai", "icon": "$(refresh)" },
+      { "command": "oneminai.openChat",        "title": "1min.ai: Ouvrir le chat",              "category": "1min.ai" }
+    ],
+    "menus": {
+      "view/title": [
+        { "command": "oneminai.newChat",        "when": "view == oneminai.chatView", "group": "navigation@1" },
+        { "command": "oneminai.showHistory",    "when": "view == oneminai.chatView", "group": "navigation@2" },
+        { "command": "oneminai.refreshCredits", "when": "view == oneminai.chatView", "group": "navigation@3" }
+      ]
+    },
+    "configuration": {
+      "title": "1min.ai Chat",
+      "properties": {
+        "oneminai.model": {
+          "type": "string",
+          "default": "gpt-4o-mini",
+          "description": "Modèle LLM par défaut."
+        },
+        "oneminai.mode": {
+          "type": "string",
+          "enum": ["ask", "plan", "agent"],
+          "enumDescriptions": [
+            "Discussion simple, sans accès au workspace.",
+            "Lit le code et propose un plan, sans modifier de fichiers.",
+            "Peut lire/écrire des fichiers et exécuter des commandes."
+          ],
+          "default": "ask",
+          "description": "Mode de l'assistant."
+        },
+        "oneminai.approvalMode": {
+          "type": "string",
+          "enum": ["manual", "auto-read", "auto-all"],
+          "enumDescriptions": [
+            "Demande l'approbation pour chaque outil.",
+            "Auto-approuve les outils de lecture, demande pour les écritures et les commandes.",
+            "Tout auto-approuver (mode YOLO, à utiliser avec précaution)."
+          ],
+          "default": "manual",
+          "description": "Politique d'approbation des outils en mode Plan/Agent."
+        },
+        "oneminai.webSearch": {
+          "type": "boolean",
+          "default": false,
+          "description": "Active la recherche web côté 1min.ai."
+        },
+        "oneminai.systemPrompt": {
+          "type": "string",
+          "default": "",
+          "description": "Instructions système supplémentaires (ajoutées au prompt par défaut)."
+        },
+        "oneminai.apiBaseUrl": {
+          "type": "string",
+          "default": "https://api.1min.ai",
+          "description": "URL de base de l'API 1min.ai."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run build",
+    "build": "node esbuild.js --production",
+    "watch": "node esbuild.js --watch",
+    "package": "vsce package --no-dependencies --allow-missing-repository -o oneminai-chat.vsix",
+    "install-ext": "code --install-extension oneminai-chat.vsix --force"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "@types/vscode": "^1.85.0",
+    "@vscode/vsce": "^2.24.0",
+    "esbuild": "^0.20.0",
+    "typescript": "^5.4.0"
+  }
+}
